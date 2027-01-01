@@ -30,3 +30,9 @@ it('holds damaged returns for inspection', () => {
   expect(result?.packs?.find((p) => p.id === 'B-1088')?.status).toBe('Inspection')
   expect(result?.cases?.[0].type).toBe('Damage')
 })
+it('does not approve a stale request', () => {
+  const d = request()
+  d.role = 'station'
+  d.pending!.expires = Date.now() - 1
+  expect(approve(d)).toBeUndefined()
+})

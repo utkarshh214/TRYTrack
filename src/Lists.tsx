@@ -1,3 +1,4 @@
+import { Audit } from './Audit'
 import { Link, useSearchParams } from 'react-router'
 import { useState } from 'react'
 import { useDemo, type Demo, type Case } from './demo'
@@ -102,9 +103,12 @@ export function Cases() {
   )
 }
 export function Inventory() {
+  const { d } = useDemo()
+  const [params] = useSearchParams()
   return (
     <div className="card">
       <h1 className="mb-6">Battery inventory</h1>
+      {(d.role === 'admin' || d.role === 'station') && <Audit start={params.has('audit')} />}
       <Results mode="inventory" />
     </div>
   )

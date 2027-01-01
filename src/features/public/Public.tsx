@@ -185,6 +185,9 @@ export function Landing({ enter, hi, toggle }: Props) {
                 : 'Verify battery swaps, trace every transfer and resolve disputes with evidence everyone can check.'}
             </p>
             <div className="pub-actions">
+              <button className="pub-primary" onClick={() => enter('admin')}>
+                {hi ? 'डेमो शुरू करें' : 'Launch operations demo'} <ArrowRight size={19} />
+              </button>
               <a className="pub-primary" onClick={navigateSection} href="#demo">
                 {hi ? 'डेमो देखें' : 'Explore demo'} <ArrowRight size={19} />
               </a>

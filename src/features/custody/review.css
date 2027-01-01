@@ -258,3 +258,19 @@
     }
   }
 }
+.paper-report {
+  display: none;
+}
+@media print {
+  body:has(.investigate) :is(header, aside, nav, button, .btn, input, .rv-grid, .rv-header) {
+    display: none !important;
+  }
+  .investigate .paper-report {
+    display: block;
+    color: black;
+    background: white;
+    white-space: pre-wrap;
+    line-height: 1.45;
+    font-size: 12pt;
+  }
+}

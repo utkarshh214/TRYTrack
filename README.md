@@ -44,3 +44,21 @@ The frontend simulates identity, scans, confirmations and operational metrics. H
 3. Add private evidence storage with scoped access, upload validation and retention rules. Link cases, statements, reviewer decisions, appeals and follow-ups to event IDs. Keep sample data separate.
 4. Integrate the camera with a manual fallback. Treat a QR as identification only. Queue drafts in IndexedDB, surface conflicts and wait for server acceptance before showing confirmed custody. Test network loss and simultaneous approvals on two devices.
 5. Measure confirmation time, unresolved gaps and case resolution time on consented pilot data. Validate any future visual comparison against labelled examples and keep final decisions with a human reviewer.
+
+### Phase 2.5 local preview
+
+From Admin → Simulation centre, choose the disputed handover. Replay the journey or tap 14:15. The percentage counts available checklist items with equal weight. It does not determine liability. Slide between the two illustrations to inspect the mark.
+
+For a stock check, choose Audit station inventory. Expected IDs match both the recorded holder and location at Ballabhgarh 02. Simulate one missing scan, review the count and open a discrepancy case. Existing open cases are reused. An audit never changes custody. Scans are simulated and closing an audit clears the temporary count on the next start.
+
+### Phase 2.6 · Local operations walkthrough
+
+Use one tab. All examples are simulated. The two-minute confirmation window is a demo choice. The browser checks expiry at approval. Production must enforce expiry, uniqueness, role and version checks together in PostgreSQL.
+
+- **Investigation** — Open case 024. The 100 minutes from the last clear observation to the reported mark describe the observation interval. The transfer request at 14:15 lacks confirmation. A completeness percentage counts supporting records and cannot assign blame. Use Print / Save PDF for the browser print dialog.
+- **Custody conflict** — In Station choose Issue battery, enter B-1088 and check the ID. The existing holder is retained. Repeating the same conflict reuses its open verification case.
+- **Recovery** — Open case 023 from Admin. Select Start recovery, then Switch to station. Open #023 from the operations queue. Enter B-1111, select condition and verify the serial. Return to Admin through the case and reopen #023. Clear packs enter charging. Damaged ones enter inspection. The downloadable report includes activity. An inventory discrepancy can start the same process after a human review.
+- **Emergency return** — In a fresh demo, open Station → Emergency return. Enter B-1088 and RT-0242, document the reason and a fictional witness, and confirm the simulated paper check. No internet creates a draft. Reconnect through the station queue, switch to Admin and review the record. Approval moves the pack into inspection. A rejection leaves custody unchanged. These manual safeguards are UI attestations only.
+- **Operator tools** — Press / to focus the station search. Slot numbers are illustrative, assigned by display order. Admin station counts use reported locations. Financial exposure uses the entered hypothetical replacement cost, not verified loss data.
+
+Reload clears session records, including simulated offline drafts. No real alerts, authentication, durable records, external tracking, camera verification or cross-device locking are provided.

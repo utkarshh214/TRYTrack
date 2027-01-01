@@ -35,7 +35,9 @@ export function History() {
             </div>
             <ChevronRight />
           </summary>
-          <p className="mb-3">{r.condition} • Both confirmed</p>
+          <p className="mb-3">
+            {r.condition} • {r.manual ? 'Supervisor verified' : 'Both confirmed'}
+          </p>
           <a
             className="btn secondary mb-4"
             download={r.id + '.txt'}
@@ -50,7 +52,7 @@ export function History() {
                   r.kind,
                   r.time + ' IST',
                   r.condition,
-                  'Both confirmed',
+                  r.manual ? 'Supervisor verified' : 'Both confirmed',
                 ].join('\n'),
               )
             }
@@ -79,6 +81,10 @@ export function Driver() {
       <p className="muted mb-2">
         Friday, 1 January 2027 · {d.receipts[0].time > '15:17' ? d.receipts[0].time : '15:17'} IST
       </p>
+      <div className="eyebrow mb-2">
+        {d.hi ? 'डेमो · स्थानीय डेटा' : 'Demo · local session'}
+        {d.pending ? ' · Confirmation pending' : ''}
+      </div>
       <h1 className="mb-6">{t('Good afternoon, Rahul', 'नमस्ते, राहुल')}</h1>
       <div className="driver-grid">
         <div className="grid gap-4 content-start">

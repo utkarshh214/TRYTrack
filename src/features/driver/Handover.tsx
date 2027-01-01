@@ -1,8 +1,9 @@
+import { conflict } from '@/workflows'
 import { useState } from 'react'
 import { ScanLine, CircleCheck } from 'lucide-react'
 import { useDemo, type Receipt, type Case } from '@/demo'
 import { active, approve, incident, station, validate } from '@/seed'
-import { Modal } from '@/ui'
+import { Modal, Countdown } from '@/ui'
 
 export function Handover({
   kind,
@@ -34,7 +35,9 @@ export function Handover({
   function submit() {
     if (!pending) {
       update(
-        { pending: { kind: target, pack: id, condition, by: d.role } },
+        {
+          pending: { expires: Date.now() + 120000, kind: target, pack: id, condition, by: d.role },
+        },
         'Handover awaiting confirmation',
       )
       go('wait')
@@ -60,7 +63,15 @@ export function Handover({
               Battery ID
               <input value={id} onChange={(e) => set(e.target.value.trim().toUpperCase())} />
             </label>
-            <button className="btn" disabled={!id} onClick={() => go('check')}>
+            <button
+              className="btn"
+              disabled={!id}
+              onClick={() => {
+                if (error.startsWith('Custody locked'))
+                  update(conflict(d, id), 'Issue blocked · verification queued')
+                go('check')
+              }}
+            >
               Check battery ID
             </button>
           </>
@@ -68,6 +79,9 @@ export function Handover({
         {stage === 'check' && error && (
           <>
             <p role="alert">{error}</p>
+            {error.startsWith('Custody locked') && (
+              <small>Verification requested. No transfer was made.</small>
+            )}
             <button className="btn secondary" onClick={() => go('scan')}>
               Scan again
             </button>
@@ -140,6 +154,7 @@ export function Handover({
           <>
             <h3>
               {id} • Waiting for {other}
+              <Countdown expires={pending?.expires} />
             </h3>
             <p>
               Custody stays unchanged until both parties confirm. Switch roles to try the second
@@ -189,13 +204,27 @@ export function Report({ pack, close }: { pack: string; close: () => void }) {
         className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault()
+          if (
+            type === 'Missing' &&
+            d.cases.some((c) => c.pack === pack && c.type === 'Missing' && !c.decision)
+          ) {
+            update({}, 'Recovery already open')
+            close()
+            return
+          }
           const cases = [incident(d, pack, type, note.trim(), photo), ...d.cases]
           update(
             {
               cases,
               pending: d.pending?.pack === pack ? undefined : d.pending,
               packs: d.packs.map((b) =>
-                b.id === pack ? { ...b, status: type === 'Missing' ? 'Missing' : 'Inspection' } : b,
+                b.id === pack
+                  ? {
+                      ...b,
+                      status:
+                        type === 'Missing' || b.status === 'Missing' ? 'Missing' : 'Inspection',
+                    }
+                  : b,
               ),
             },
             'Report recorded • ' + cases[0].id,

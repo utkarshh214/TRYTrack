@@ -20,6 +20,9 @@ export interface Pack {
   after?: string
 }
 export interface Case {
+  exception?: ExceptionRecord
+  recovery?: Recovery
+  history?: string[]
   id: string
   pack: string
   type: 'Damage' | 'Missing' | 'Mismatch' | 'Transport'
@@ -34,6 +37,7 @@ export interface Case {
   minutes?: number
 }
 export interface Receipt {
+  manual?: boolean
   id: string
   pack: string
   kind: 'Issue' | 'Return'
@@ -48,7 +52,13 @@ export interface Demo {
   receipts: Receipt[]
   alerts: string[]
   drafts: string[]
-  pending?: { kind: 'Issue' | 'Return'; pack: string; condition: string; by: Role }
+  pending?: {
+    expires?: number
+    kind: 'Issue' | 'Return'
+    pack: string
+    condition: string
+    by: Role
+  }
 }
 export interface Actions {
   d: Demo
@@ -60,4 +70,16 @@ export interface Actions {
 export const Context = createContext<Actions | null>(null)
 export function useDemo() {
   return useContext(Context)!
+}
+
+export interface ExceptionRecord {
+  reason: string
+  reference: string
+  phase: 'Draft' | 'Submitted' | 'Approved' | 'Rejected'
+}
+export interface Recovery {
+  prior: string
+  phase: 'Searching' | 'Located' | 'Released'
+  site?: string
+  condition?: string
 }

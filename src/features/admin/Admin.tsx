@@ -1,3 +1,4 @@
+import { Queue, Sites } from '@/OperationsDesk'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts'
@@ -37,6 +38,7 @@ export default function Admin() {
           Simulation centre
         </button>
       </div>
+      <Queue />{' '}
       <Link to="/review/024" className="spot">
         <div>
           <small>CASE 024 · B-1042</small>
@@ -185,18 +187,25 @@ export default function Admin() {
           </div>
         ))}
       </section>
+      <Sites />{' '}
       {sim && (
         <Modal title="Simulation centre" onClose={() => open(false)}>
           <div className="grid gap-3">
             <p>Try a scenario with shared sample records. Reset from your profile to start over.</p>
+            <Link to="/inventory?audit=1" className="btn secondary">
+              Audit station inventory
+            </Link>
+            <Link to="/review/023" className="btn secondary">
+              Recover a missing battery
+            </Link>
             <Link to="/review/024" className="btn">
-              Investigate disputed damage
+              Replay the disputed handover
             </Link>
             <button className="btn secondary" onClick={() => enter('driver')}>
               Start a driver return
             </button>
             <button className="btn secondary" onClick={() => enter('station')}>
-              Check an ID mismatch at the station
+              Emergency return or custody check
             </button>
             <button className="btn secondary" onClick={() => enter('repair')}>
               Inspect a repair transfer

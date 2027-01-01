@@ -135,6 +135,15 @@ export function active(d: Demo) {
 export function validate(d: Demo, kind: Receipt['kind'], id: string) {
   const p = d.packs.find((p) => p.id === id)
   if (!p) return 'Unknown battery ID'
+  if (d.cases.some((c) => c.pack === id && c.exception && !c.decision))
+    return 'Manual return pending supervisor review.'
+  if (
+    p.status === 'Missing' ||
+    d.cases.some((c) => c.pack === id && c.recovery && c.recovery.phase !== 'Released')
+  )
+    return 'Custody locked · recovery required.'
+  if (kind === 'Issue' && (p.holder !== station || d.drafts.includes(id)))
+    return 'Custody locked · verification required.'
   if (kind === 'Return' && active(d)?.id !== id)
     return 'Battery mismatch. Expected ' + (active(d)?.id ?? 'no active pack') + '.'
   if (kind === 'Issue' && active(d))
@@ -168,6 +177,7 @@ export function approve(d: Demo): Partial<Demo> | undefined {
   const p = d.pending
   if (
     !p ||
+    (p.expires !== undefined && p.expires <= Date.now()) ||
     !['station', 'driver'].includes(d.role) ||
     p.by === d.role ||
     validate(d, p.kind, p.pack)

@@ -1,3 +1,6 @@
+import { Workflow, Findings } from '@/OperationsDesk'
+import { findings } from '@/workflows'
+import { Replay, Wipe } from './Replay'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
@@ -46,27 +49,30 @@ function Timeline({ pack }: { pack: string }) {
         <small>IST</small>
       </div>
       {pack === 'B-1042' ? (
-        <ol className="rv-events">
-          {sample.map((e, i) => (
-            <li key={e.time}>
-              <time>{e.time}</time>
-              <span className={'rv-dot ' + (e.confirmed ? '' : 'rv-wait')}>
-                {e.confirmed ? <Check /> : i === 2 ? <Clock3 /> : <TriangleAlert />}
-              </span>
-              <details className={i === 2 ? 'rv-gap' : ''}>
-                <summary>
-                  <span>
-                    <strong>{e.title}</strong>
-                    <small>{e.place}</small>
-                    {i === 2 && <b>Receiving confirmation missing</b>}
-                  </span>
-                  <ChevronDown size={16} />
-                </summary>
-                <p>{help[i]}</p>
-              </details>
-            </li>
-          ))}
-        </ol>
+        <>
+          <Replay />
+          <ol className="rv-events">
+            {sample.map((e, i) => (
+              <li key={e.time}>
+                <time>{e.time}</time>
+                <span className={'rv-dot ' + (e.confirmed ? '' : 'rv-wait')}>
+                  {e.confirmed ? <Check /> : i === 2 ? <Clock3 /> : <TriangleAlert />}
+                </span>
+                <details className={i === 2 ? 'rv-gap' : ''}>
+                  <summary>
+                    <span>
+                      <strong>{e.title}</strong>
+                      <small>{e.place}</small>
+                      {i === 2 && <b>Receiving confirmation missing</b>}
+                    </span>
+                    <ChevronDown size={16} />
+                  </summary>
+                  <p>{help[i]}</p>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </>
       ) : events.length ? (
         events.map((e) => (
           <details key={e.id}>
@@ -89,6 +95,7 @@ function Compare() {
   return (
     <section className="card">
       <h2>Condition comparison</h2>
+      <Wipe />
       <div className="rv-compare">
         {labels.map((label, i) => (
           <button key={label} type="button" onClick={() => setZoom(i)}>
@@ -212,7 +219,8 @@ function ReviewActions({ file }: { file: FileRecord }) {
                 : 'Review the evidence and ask affected parties for their account before deciding.'}
           </p>
           {button('request', true)}
-          {button('decision')}
+          {((!file.exception && !file.recovery && file.type !== 'Missing') || file.appeal) &&
+            button('decision')}
         </>
       )}
       {d.role === 'driver' && involved && button(final ? 'appeal' : 'response')}
@@ -294,15 +302,33 @@ export function Review() {
         ...(id === '024' ? [file.response ? 'Driver statement' : null] : []),
         null,
       ]
-    : ['Incident report', file.photo ? 'Image' : null, file.response ? 'Statement' : null]
+    : file.recovery
+      ? [
+          'Incident report',
+          file.recovery.site ? 'Serial check' : null,
+          file.recovery.condition ? 'Inspection' : null,
+          file.recovery.phase === 'Released' ? 'Supervisor approval' : null,
+        ]
+      : file.exception
+        ? ['Receipt', 'Witness note', file.decision ? 'Supervisor review' : null]
+        : ['Incident report', file.photo ? 'Image' : null, file.response ? 'Statement' : null]
   const count = checks.filter(Boolean).length
+  const report = [
+    reportText(file, pack.holder),
+    ...findings(d, file).map((row) => row.join(' · ')),
+    'Evidence completeness ' + Math.round((100 * count) / checks.length) + '%',
+  ].join('\n')
   const closed = file.decision && !file.appeal
   return (
     <div className="investigate" key={id}>
+      <div className="paper-report">{report}</div>
       <div className="rv-header">
+        <button className="btn secondary print:hidden" onClick={() => window.print()}>
+          Print / Save PDF
+        </button>
         <div>
           <div className="eyebrow">
-            {file.type} · {file.date}
+            Investigation workspace · {file.type} · {file.date}
           </div>
           <h1>
             {d.hi ? 'मामला' : 'Case'} {file.id}{' '}
@@ -314,9 +340,7 @@ export function Review() {
         <a
           className="btn secondary"
           download={'TRYTrack-' + id + '.txt'}
-          href={
-            'data:text/plain;charset=utf-8,' + encodeURIComponent(reportText(file, pack.holder))
-          }
+          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(report)}
         >
           <Download size={17} />
           Download report
@@ -341,6 +365,40 @@ export function Review() {
               <img className="mt-3 rounded-xl" src={file.photo} alt="Submitted incident evidence" />
             )}
           </section>
+          <section className="card">
+            <h2>Transaction history</h2>
+            {d.receipts
+              .filter((x) => x.pack === file.pack)
+              .map((x) => (
+                <details key={x.id}>
+                  <summary>
+                    {x.time} · {x.kind} · {x.id}
+                  </summary>
+                  {x.condition}
+                </details>
+              ))}
+            {pack.notes.map((note, i) => (
+              <p key={i}>{note}</p>
+            ))}
+            {!pack.notes.length && !d.receipts.some((x) => x.pack === file.pack) && (
+              <small>No recorded transactions</small>
+            )}
+            <h2 className="mt-3">Associated cases</h2>
+            {d.cases
+              .filter((x) => x.id !== id && x.pack === file.pack && d.role !== 'driver')
+              .map((x) => (
+                <Link key={x.id} className="rv-link" to={'/review/' + x.id}>
+                  #{x.id} · {x.type} ↗
+                </Link>
+              ))}
+            {(d.role === 'driver' || !d.cases.some((x) => x.id !== id && x.pack === file.pack)) && (
+              <small>No other visible cases</small>
+            )}
+          </section>
+        </div>
+        <div className="rv-stack">
+          <Timeline pack={pack.id} />
+          {original && <Compare />}
           <section className="card">
             <h2 className="flex items-center gap-2">
               <MessageSquare size={17} />
@@ -368,11 +426,9 @@ export function Review() {
             )}
           </section>
         </div>
+
         <div className="rv-stack">
-          <Timeline pack={pack.id} />
-          {original && <Compare />}
-        </div>
-        <div className="rv-stack">
+          <Workflow file={file} />
           <section className="card rv-highlight">
             {original && (
               <>
@@ -385,7 +441,7 @@ export function Review() {
             <div className="rv-title">
               <strong>Evidence on file</strong>
               <strong>
-                {count}/{checks.length}
+                {Math.round((count * 100) / checks.length)}% · {count}/{checks.length}
               </strong>
             </div>
             <div className="rv-progress">
@@ -393,6 +449,7 @@ export function Review() {
                 <span className={v ? 'rv-filled' : ''} key={i} />
               ))}
             </div>
+            <small>Record completeness only. This score cannot establish fault.</small>
             <small>{checks.filter(Boolean).join(' · ')}</small>
             <p>
               {original
@@ -400,6 +457,7 @@ export function Review() {
                 : 'Check for missing evidence before closing.'}
             </p>
           </section>
+          <Findings file={file} />
           <ReviewActions file={file} />
         </div>
       </div>
@@ -420,6 +478,9 @@ export function Passport() {
   return (
     <div className="passport-page">
       <div className="rv-header">
+        <button className="btn secondary print:hidden" onClick={() => window.print()}>
+          Print / Save PDF
+        </button>
         <h1>{d.hi ? 'बैटरी पासपोर्ट' : 'Battery passport'}</h1>
         <Badge>Demo EV Network</Badge>
       </div>

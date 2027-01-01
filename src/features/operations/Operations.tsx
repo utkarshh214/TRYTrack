@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { Queue } from '@/OperationsDesk'
+import { Audit } from '@/Audit'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
 import {
   ScanLine,
@@ -21,13 +23,28 @@ import {
 } from 'lucide-react'
 import { useDemo, type Pack } from '@/demo'
 import { active } from '@/seed'
-import { Modal } from '@/ui'
+import { Modal, Countdown } from '@/ui'
 import { stationName, transfer } from './service'
 import './operations.css'
 export { Repair } from './Repair'
 
 export function Station() {
   const { d, scan, update, enter, report } = useDemo()
+  useEffect(() => {
+    function find(e: KeyboardEvent) {
+      if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !document.querySelector('dialog[open],input:focus,textarea:focus,select:focus')
+      ) {
+        e.preventDefault()
+        document.querySelector<HTMLInputElement>('.ops-search input')?.focus()
+      }
+    }
+    window.addEventListener('keydown', find)
+    return () => window.removeEventListener('keydown', find)
+  }, [])
   const [selected, select] = useState('')
   const [query, search] = useState('')
   const [filter, setFilter] = useState('All')
@@ -145,11 +162,13 @@ export function Station() {
           </div>
         ))}
       </div>
+      <Queue />{' '}
       {pending && (
         <div className="card ops-header ops-pending">
           <div>
             <b>
               {pending.kind} · {pending.pack}
+              <Countdown expires={pending.expires} />
             </b>
             <p>Waiting for {pending.by === 'driver' ? 'your' : 'driver'} confirmation</p>
           </div>
@@ -170,6 +189,25 @@ export function Station() {
             <h2>{d.hi ? 'बैटरी सूची' : 'Battery inventory'}</h2>
             <span className="muted">{matches.length} packs</span>
           </div>
+          <Audit />
+          <details className="my-3">
+            <summary className="cursor-pointer font-bold">Station rack · simulated slots</summary>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 my-2">
+              {d.packs
+                .filter((p) => p.location === stationName && p.holder === stationName)
+                .map((p, i) => (
+                  <Link
+                    className="rounded-xl p-3 border border-slate-200"
+                    key={p.id}
+                    to={'/passport/' + p.id}
+                  >
+                    <small className="muted">Slot {i + 1}</small>
+                    <strong className="block">{p.id}</strong>
+                    {p.status}
+                  </Link>
+                ))}
+            </div>
+          </details>
           <div className="ops-tools">
             <label className="ops-search">
               <Search size={17} />
@@ -177,7 +215,7 @@ export function Station() {
                 type="search"
                 aria-label="Search battery inventory"
                 value={query}
-                placeholder={d.hi ? 'आईडी या स्थान' : 'ID or location'}
+                placeholder={d.hi ? 'आईडी या स्थान' : 'ID or location · press /'}
                 onChange={(e) => {
                   search(e.target.value)
                   expand(false)

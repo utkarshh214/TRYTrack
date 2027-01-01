@@ -73,6 +73,28 @@ export function App() {
       timer.current = window.setTimeout(() => say(''), 2700)
     }
   }
+  useEffect(() => {
+    const end = state.pending?.expires
+    if (!end) return
+    const timer = window.setTimeout(
+      () => {
+        set((s) =>
+          s.pending?.expires === end
+            ? {
+                ...s,
+                pending: undefined,
+                alerts: ['Confirmation expired · custody unchanged', ...s.alerts],
+              }
+            : s,
+        )
+        show(null)
+        say('Confirmation expired · custody unchanged')
+        window.setTimeout(() => say(''), 2700)
+      },
+      Math.max(0, end - Date.now()),
+    )
+    return () => window.clearTimeout(timer)
+  }, [state.pending?.expires])
   function enter(next: Role) {
     show(null)
     update({ role: next })

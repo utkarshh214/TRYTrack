@@ -1,5 +1,20 @@
 import { useRef, useEffect, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+export function Countdown({ expires }: { expires?: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!expires) return
+    function tick() {
+      if (ref.current && expires)
+        ref.current.textContent =
+          ' · ' + Math.max(0, Math.ceil((expires - Date.now()) / 1000)) + 's left'
+    }
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [expires])
+  return <span ref={ref} />
+}
 export function Modal({
   title,
   onClose,
