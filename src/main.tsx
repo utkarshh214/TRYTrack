@@ -43,6 +43,7 @@ const router = createRouter([
     children: [
       { path: '/', element: <PublicView /> },
       { path: '/login', element: <PublicView login /> },
+      { path: '/pilot', lazy: async () => ({ Component: (await import('./Pilot')).default }) },
       {
         element: <Shell />,
         children: [

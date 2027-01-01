@@ -185,6 +185,9 @@ export function Landing({ enter, hi, toggle }: Props) {
                 : 'Verify battery swaps, trace every transfer and resolve disputes with evidence everyone can check.'}
             </p>
             <div className="pub-actions">
+              <Link to="/pilot" className="pub-outline">
+                Supabase pilot <ArrowUpRight size={18} />
+              </Link>
               <button className="pub-primary" onClick={() => enter('admin')}>
                 {hi ? 'डेमो शुरू करें' : 'Launch operations demo'} <ArrowRight size={19} />
               </button>
@@ -306,6 +309,9 @@ export function Login({ enter, hi, toggle }: Props) {
           </div>
           <h1>{hi ? 'अपनी भूमिका चुनें' : 'Pick a workspace'}</h1>
           <p>Explore with sample records. No real accounts or passwords are needed.</p>
+          <Link className="btn secondary my-3" to="/pilot">
+            Sign in to Supabase pilot
+          </Link>
           <div className="pub-shortcuts">
             {roles.map(([value, label, hindi, Icon]) => (
               <button key={value} onClick={() => enter(value)}>

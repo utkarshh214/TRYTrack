@@ -9,12 +9,14 @@
     "test": "vitest run src",
     "preview": "vite preview",
     "check": "npm test && npm run build",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "test:db": "node scripts/db-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.3",
     "@fontsource-variable/manrope": "^6.0.1",
     "@fontsource-variable/noto-sans-devanagari": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.98.0",
@@ -27,6 +29,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.5",

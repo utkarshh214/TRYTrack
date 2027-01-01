@@ -1,6 +1,40 @@
 # TRYTrack
 Intelligent Battery Custody and Dispute Resolution Platform for HackSmart 2.0
 
+## Phase 3 · Supabase custody pilot
+
+Open **Supabase pilot** from the landing page or navigate to `/pilot`. The role switcher, cases, recovery, repair actions and sample dashboards remain in the separate local demo. They cannot write to the pilot. Use test records only.
+
+### Configuration
+
+Run `npm ci` with Node 24. Copy .env.example to .env.local and configure the project URL and sb_publishable_ key. Never add an admin or service key to Vite. Restart Vite after changing the environment. Run `npm run dev` for local development. Use localhost or HTTPS for browser UUID support. For two physical devices use an HTTPS origin and separate signed-in sessions.
+
+The pilot migration has already been applied to the original TRYTrack project. For a **fresh** project only, apply the SQL in supabase/migrations once. The tt schema is private. RLS denies direct client access, while the public invoker function delegates narrowly to an internal function with a fixed search path and role checks. No user-editable role metadata is trusted. Missing policies on the private tables are intentional. The browser uses the publishable key and the signed-in user's session.
+
+### Enrollment when ready
+
+1. Configure the Auth site URL for the origin you control. Create two accounts via the pilot form, verify the emails and return to the pilot. Signing up alone grants no access.
+2. The project owner checks the verified accounts in Supabase Auth. Assign one distinct verified UUID to each pilot code using the SQL editor. Replace the placeholder before running, and repeat for S02. No email, password, UUID or secret belongs in Git.
+
+```sql
+update tt.people p set account=u.id
+from auth.users u where p.code='D01' and p.account is null
+and u.id='<verified-account-uuid>'::uuid and u.email_confirmed_at is not null
+returning p.code;
+```
+
+3. Use separate browser profiles. D01 requests a return of B-1088 to S02. S02 checks the serial and condition, then confirms. Both sessions should show a receipt after refresh. S02 can issue B-1200 to D01 in the reverse direction. A01 has read-only network visibility. R01 can see packs requiring inspection. Unassigned users are denied.
+
+### How to explain this to judges
+
+Driver request bhejta hai, lekin holder tabhi badalta hai jab doosra account confirm karta hai. Database ek pack ki row lock karta hai. Approval, custody change aur receipt ek transaction mein save hote hain. Agar same request dobara aaye, doosri receipt nahi banegi.
+
+The pilot models one station and one active pack per driver. It checks every five seconds while visible. Expired proposals are ignored on read and finalized when acted on or superseded. The UI shows the latest 50 receipts. Confirmation proves account acknowledgement, not physical possession. Session persistence needs browser storage. Offline writes, image storage, QR hardware and live incident workflows are outside this pilot.
+
+### Verification
+
+Run `npm run check`, `npm run test:db`, then `npx playwright install chromium` and `npm run e2e`. The pilot browser test needs a build with the two Vite settings present. It intercepts Auth and forwards requests to an isolated PGlite database running the migration. It never submits test credentials to Supabase. The SQL harness uses synthetic identities and tests permissions, expiry, conflicts and receipt behavior. A physical two-device acceptance test is still required.
+
 ## Phase 2 · Interactive frontend
 
 Who last acknowledged the battery? What happened after that? TRYTrack lets a reviewer answer these questions separately. All people, times, stations, photos represented by illustrations and metrics in the example are fictional. Use synthetic inputs only.
