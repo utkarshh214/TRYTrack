@@ -1,21 +1,46 @@
 # TRYTrack
 Intelligent Battery Custody and Dispute Resolution Platform for HackSmart 2.0
 
-## Phase 1 • Case review preview
+## Phase 2 · Interactive frontend
 
-TRYTrack helps a reviewer trace a battery across handovers and check gaps before assigning responsibility. This version uses one fictional case. There is no login, database connection, real evidence or live tracking.
+Who last acknowledged the battery? What happened after that? TRYTrack lets a reviewer answer these questions separately. All people, times, stations, photos represented by illustrations and metrics in the example are fictional. Use synthetic inputs only.
 
 ### Run locally
 
-Use Node.js 24 and npm. From the repository root run `npm ci`, then `npm run dev`. Open the local address printed by Vite. No credentials are needed.
+With Node.js 24 and npm, run these commands from the repository root.
 
-- **/review** shows a disputed return. A 14:15 transfer request has no receiving confirmation.
-- **/passport** separates the last confirmed custodian from the last reported location.
+```sh
+npm ci
+npm run dev
+```
 
-The sample rule in `src/features/custody/record.ts` expects one chronologically ordered case. It finds the last confirmed clear observation before the first mark and highlights intervening unconfirmed transfers. It cannot determine fault. The time labels are for a single day in IST.
+Open the address printed by Vite. No keys or account required. Keep the demo in one tab. Use Demo profiles to change role or reset. Refreshing clears the session, including local images. The login preview provides no access control.
 
-### Development
+### Two demos to rehearse
 
-Create feature branches from `develop`. Run `npm run check` to execute Vitest, TypeScript and the production build before opening a pull request. Include reproduction steps and screenshots for UI changes. Use `npm run preview` to inspect the built app. Configure static hosts to serve index.html for app routes.
+1. **An unexplained mark.** Open [/review](./src/features/custody/Review.tsx) by typing `/review` after the local origin. Inspect B-1042 and its 14:15 handover gap. Check `/passport` to distinguish reported location from confirmed custody. Choose **Close driver allegation** and **Confirm decision**. The transport team still has a separate T024 investigation. Switch to Rahul, open case 024 and appeal. A missing receipt does not identify who caused damage.
+2. **A verified return.** Start at `/driver`. Scan B-1088 using the demo control, check the ID and request approval. Switch to station in the prompt, review and confirm. Inspect the receipt and switch back to Rahul. Repeat with a mismatched ID after resetting and check that custody stays unchanged.
 
-The UI uses React Router, Tailwind and a local badge component with shadcn configuration. Keep real credentials and personal records out of this public project. The example environment fields are reserved for future client configuration.
+Explore the station queue at `/station`, technician approvals at `/repair`, and the operations overview at `/admin`. Try `/inventory`, `/cases`, `/history` and `/login`. For static hosting later, serve index.html on direct route requests.
+
+### How to explain the code in Hinglish
+
+- **src/demo.ts and src/seed.ts** define shared types, sample records and transition rules. Driver ne request bheji toh status pending rahega. Doosri party ke confirm karne par hi holder badlega.
+- **src/Shell.tsx** keeps shared React state. Ek hi tab mein role badalne par doosre dashboard ko wahi updated record milta hai. Refresh karoge toh sample data wapas aayega.
+- **src/features/custody/record.ts** checks one time-ordered example on a single day in IST. Last clear observation aur pehli baar mark dikhne ke beech ka missing confirmation highlight hota hai. Isse fault prove nahi hota.
+- **src/features/custody/investigation.ts** records evidence requests, responses, decisions and appeals. Driver ka allegation close karne ke baad bhi transport ki jaanch chal sakti hai.
+- **src/main.tsx** loads heavier review and analytics views on demand. Browser routes support direct links. Hash routing supports the separately packaged local HTML demo.
+
+### Verification and limits
+
+Run `npm run check` for Vitest, TypeScript and a production build. Then run `npx playwright install chromium` and `npm run e2e` for the browser suite against the built preview. Use an existing compatible executable via CHROMIUM_PATH if needed. The pull request workflow runs the first check only. Branch from develop and include reproduction steps for UI changes.
+
+The frontend simulates identity, scans, confirmations and operational metrics. Hindi is partial. Reports are plain text. The example uses deterministic rules and human decisions. It does not perform image diagnosis, GPS tracking, real notifications or durable auditing. Browser memory keeps the example reproducible without a service. It cannot coordinate users on separate devices.
+
+### Phase 3 integration order
+
+1. Set up Supabase Auth and station memberships. Verify role and station permissions on the server. Test row-level security with two different drivers and stations. Keep service credentials out of the client and Git.
+2. Model packs, custody events, transfer requests, confirmations and receipts in PostgreSQL. In one transaction verify both distinct parties, expected holder, version, expiry and request ID. Reject stale requests and return the existing receipt on a duplicate retry. Use server time and append corrections as new events.
+3. Add private evidence storage with scoped access, upload validation and retention rules. Link cases, statements, reviewer decisions, appeals and follow-ups to event IDs. Keep sample data separate.
+4. Integrate the camera with a manual fallback. Treat a QR as identification only. Queue drafts in IndexedDB, surface conflicts and wait for server acceptance before showing confirmed custody. Test network loss and simultaneous approvals on two devices.
+5. Measure confirmation time, unresolved gaps and case resolution time on consented pilot data. Validate any future visual comparison against labelled examples and keep final decisions with a human reviewer.
