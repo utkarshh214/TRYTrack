@@ -1,39 +1,68 @@
 # TRYTrack
 Intelligent Battery Custody and Dispute Resolution Platform for HackSmart 2.0
 
-## Phase 3 · Supabase custody pilot
+## Phase 3.2 · Authenticated workspaces
 
-Open **Supabase pilot** from the landing page or navigate to `/pilot`. The role switcher, cases, recovery, repair actions and sample dashboards remain in the separate local demo. They cannot write to the pilot. Use test records only.
+Open **Supabase pilot** or visit `/pilot`. This is a private, database-backed pilot using synthetic inventory. The sample demo lives on separate routes, has role switching and resets on reload. Its cases, photos and charts do not populate Supabase. The pilot never substitutes sample records when the server fails.
 
-### Configuration
+### Run locally
 
-Run `npm ci` with Node 24. Copy .env.example to .env.local and configure the project URL and sb_publishable_ key. Never add an admin or service key to Vite. Restart Vite after changing the environment. Run `npm run dev` for local development. Use localhost or HTTPS for browser UUID support. For two physical devices use an HTTPS origin and separate signed-in sessions.
+Use Node.js 24. Copy .env.example to .env.local and enter the project URL and publishable key. Keep all secret keys outside the browser. No database password is needed.
 
-The pilot migration has already been applied to the original TRYTrack project. For a **fresh** project only, apply the SQL in supabase/migrations once. The tt schema is private. RLS denies direct client access, while the public invoker function delegates narrowly to an internal function with a fixed search path and role checks. No user-editable role metadata is trusted. Missing policies on the private tables are intentional. The browser uses the publishable key and the signed-in user's session.
-
-### Enrollment when ready
-
-1. Configure the Auth site URL for the origin you control. Create two accounts via the pilot form, verify the emails and return to the pilot. Signing up alone grants no access.
-2. The project owner checks the verified accounts in Supabase Auth. Assign one distinct verified UUID to each pilot code using the SQL editor. Replace the placeholder before running, and repeat for S02. No email, password, UUID or secret belongs in Git.
-
-```sql
-update tt.people p set account=u.id
-from auth.users u where p.code='D01' and p.account is null
-and u.id='<verified-account-uuid>'::uuid and u.email_confirmed_at is not null
-returning p.code;
+```sh
+npm ci
+npm run dev
 ```
 
-3. Use separate browser profiles. D01 requests a return of B-1088 to S02. S02 checks the serial and condition, then confirms. Both sessions should show a receipt after refresh. S02 can issue B-1200 to D01 in the reverse direction. A01 has read-only network visibility. R01 can see packs requiring inspection. Unassigned users are denied.
+Open http://localhost:5173/pilot if Vite uses its default port. Configure the Supabase Auth site URL and allow the exact redirect URL for this origin and path. For other devices, use a trusted HTTPS origin. The standalone HTML is for preview and existing account sign-in. Email registration and password recovery require HTTP localhost or HTTPS. Open email links in the same browser that requested them to retain the PKCE verifier.
 
-### How to explain this to judges
+### Database and onboarding
 
-Driver request bhejta hai, lekin holder tabhi badalta hai jab doosra account confirm karta hai. Database ek pack ki row lock karta hai. Approval, custody change aur receipt ek transaction mein save hote hain. Agar same request dobara aaye, doosri receipt nahi banegi.
+The original Mumbai project already has the three SQL migrations. Do not replay them there. A fresh project requires the files under supabase/migrations in filename order. The first defines custody and receipts. The second adds five synthetic stations, membership, 155 associated packs including the original three, incidents, repairs, activity and stock audits. The third adds the scoped workspace API and replaces the pilot dispatcher. Hosted migration timestamps were assigned separately by Supabase. Compare migration names and contents before using CLI migration history tools.
 
-The pilot models one station and one active pack per driver. It checks every five seconds while visible. Expired proposals are ignored on read and finalized when acted on or superseded. The UI shows the latest 50 receipts. Confirmation proves account acknowledgement, not physical possession. Session persistence needs browser storage. Offline writes, image storage, QR hardware and live incident workflows are outside this pilot.
+Public signup collects a display name. Supabase Auth stores credentials. After email verification the first authenticated read creates a pending profile. Only an administrator can grant operational access. A display name is user-controlled, so check the verified email and account ID independently before approval. Never grant access based only on a name.
 
-### Verification
+**Initial administrator only.** When ready, register and verify a trusted owner and open the pilot until the pending screen appears. The database owner must check the UUID and verified email in Auth. In the private SQL editor replace the placeholder below with that verified UUID. Expect exactly one returned code. This bootstrap is for an empty administrator roster. Do not add real identities to this repository.
 
-Run `npm run check`, `npm run test:db`, then `npx playwright install chromium` and `npm run e2e`. The pilot browser test needs a build with the two Vite settings present. It intercepts Auth and forwards requests to an isolated PGlite database running the migration. It never submits test credentials to Supabase. The SQL harness uses synthetic identities and tests permissions, expiry, conflicts and receipt behavior. A physical two-device acceptance test is still required.
+```sql
+with promoted as (
+  update tt.people p set kind='admin',status='active',enabled=true
+  from auth.users u
+  where p.account=u.id and u.email_confirmed_at is not null
+    and u.id='<verified-owner-uuid>'::uuid and p.status='pending'
+    and not exists (select from tt.people where kind='admin' and enabled and account is not null)
+  returning p.code
+)
+insert into tt.activity(ref,actor,action,note)
+select code,code,'assignment','Owner-verified first administrator' from promoted returning actor;
+```
+
+After that, use the administrator workspace to approve the other registered account codes. Use a separate browser profile for each participant. Start with a station operator and repair technician assigned to S02 and one driver. Use the driver's **actual** code to issue B-1200, then have that driver confirm and return it. To test a different station, approve a second operator at S03. D01 and the other preset unassigned identities are test fixtures. Never share logins.
+
+### What each role can do
+
+| Role | Access |
+|---|---|
+| Driver | See assigned packs and personal receipts, accept issuance, request return, report damage or loss, submit a statement and appeal a decision |
+| Station | Review its own inventory, issue or accept packs, submit audits, confirm recovery, request an exception and transfer packs for repair |
+| Repair | Receive assigned station jobs, classify and record inspections and request return |
+| Admin | Review network activity, decide cases, consent to returns and recoveries, and manage other profiles and assignments |
+
+Every operation passes through public.trytrack. The database verifies the authenticated account, active role, station and permitted action. Private tt tables have no direct client grants or permissive RLS policies. The dispatcher has a fixed search path. Only the dispatcher and its public invoker are callable by authenticated clients. The activity log is append-only through the API, not immutable against a database owner. The security advisor's private-table RLS-without-policy notices are expected. Index usage needs reevaluation after actual traffic.
+
+### Demo story and limits
+
+Return a pack with a visible mark. The station confirms the transfer. The driver gets a receipt, the station sees an inspection hold and an incident opens. Station staff send the pack for maintenance. The technician confirms receipt, adds an inspection and requests a return. An administrator must approve before the station accepts it into charging. Evidence completeness counts visible records and cannot prove liability. Emergency approval records a decision, with custody still requiring confirmation.
+
+The pilot polls every five seconds while visible. No offline writes. The snapshot limits receipts to 250 and activity to 500. Other lists are sized for the pilot and paginated or filtered in the client. A physical count needs at least one known serial. Unknown or foreign IDs require manual review. Evidence is text and references only. Real QR verification, file access, automatic penalties, live GPS, cost estimates and actual business outcomes are outside this implementation. Hindi control coverage is partial.
+
+**Hinglish for judges.** Login se identity milti hai. Role aur station database decide karta hai. Driver ki request par holder change nahi hota. Receiver confirm kare tab database pack ko lock karke holder aur receipt ek transaction mein save karta hai. Agar request repeat ho, duplicate receipt nahi banti. Missing evidence ka matlab kisi ki galti prove hona nahi hai.
+
+**Next milestone.** Use one transaction to return the discharged pack and issue its replacement. Add authorized change notifications with a polling fallback, then measure synchronization on two devices.
+
+### Checks
+
+Run `npm run check`, `npm run test:db`, `npx playwright install chromium` and `npm run e2e`. The browser suite requires a configured build. The CI workflow supplies dummy public settings, intercepts Auth and runs the migrations in isolated PostgreSQL via PGlite. It does not send email or create hosted accounts. Actual email delivery, recovery redirects and physical two-device operation still need real-account acceptance tests.
 
 ## Phase 2 · Interactive frontend
 
@@ -67,11 +96,11 @@ Explore the station queue at `/station`, technician approvals at `/repair`, and 
 
 ### Verification and limits
 
-Run `npm run check` for Vitest, TypeScript and a production build. Then run `npx playwright install chromium` and `npm run e2e` for the browser suite against the built preview. Use an existing compatible executable via CHROMIUM_PATH if needed. The pull request workflow runs the first check only. Branch from develop and include reproduction steps for UI changes.
+Run `npm run check` for Vitest, TypeScript and a production build. Then run `npx playwright install chromium` and `npm run e2e` for the browser suite against the built preview. Use an existing compatible executable via CHROMIUM_PATH if needed. The pull request workflow includes database and browser tests. Branch from develop and include reproduction steps for UI changes.
 
 The frontend simulates identity, scans, confirmations and operational metrics. Hindi is partial. Reports are plain text. The example uses deterministic rules and human decisions. It does not perform image diagnosis, GPS tracking, real notifications or durable auditing. Browser memory keeps the example reproducible without a service. It cannot coordinate users on separate devices.
 
-### Phase 3 integration order
+### Historical Phase 2 implementation plan
 
 1. Set up Supabase Auth and station memberships. Verify role and station permissions on the server. Test row-level security with two different drivers and stations. Keep service credentials out of the client and Git.
 2. Model packs, custody events, transfer requests, confirmations and receipts in PostgreSQL. In one transaction verify both distinct parties, expected holder, version, expiry and request ID. Reject stale requests and return the existing receipt on a duplicate retry. Use server time and append corrections as new events.

@@ -8,6 +8,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://trytrack-tests.example.invalid
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_fixture_only
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -18,3 +21,5 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run test:db
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
