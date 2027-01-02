@@ -1,0 +1,58 @@
+<svg viewBox="0 0 540 510" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none">
+<title>Demonstration battery DEMO</title>
+<defs>
+<linearGradient id="shell">
+<stop stop-color="#698990"/><stop offset=".025" stop-color="#b8cbd0"/><stop offset=".37" stop-color="#d1dde1"/><stop offset=".4" stop-color="#f3f8fc"/><stop offset=".43" stop-color="#fff"/><stop offset=".97" stop-color="#e5edf0"/><stop offset="1" stop-color="#b6c5c8"/>
+</linearGradient>
+<linearGradient id="body" x2="0" y2="1"><stop stop-color="#263d4e" stop-opacity=".6"/><stop offset=".23" stop-color="#8fabb0" stop-opacity="0"/><stop offset=".82" stop-color="#6896a7" stop-opacity=".04"/><stop offset="1" stop-color="#347073" stop-opacity=".33"/></linearGradient>
+<linearGradient id="cap"><stop stop-color="#203344"/><stop offset=".35" stop-color="#0c1820"/><stop offset=".41" stop-color="#344c5a"/><stop offset=".44" stop-color="#516573"/><stop offset=".46" stop-color="#3e525c"/><stop offset=".95" stop-color="#14232f"/><stop offset="1" stop-color="#293f4b"/></linearGradient>
+<linearGradient id="top" x2=".74" y2="1"><stop stop-color="#8ba6ae"/><stop offset=".48" stop-color="#4d6070"/><stop offset="1" stop-color="#253544"/></linearGradient>
+<linearGradient id="led"><stop stop-color="#009880"/><stop offset=".39" stop-color="#27d3af"/><stop offset=".44" stop-color="#b1fff4"/><stop offset="1" stop-color="#00c19f"/></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="halo"><feGaussianBlur stdDeviation="3"/></filter>
+<path id="rim" d="M111 130q0 6 10 10l116 44q10 4 22 0l161-62q11-4 11-10v30q0 6-11 10l-161 62q-12 4-22 0l-116-44q-10-4-10-10Z"/>
+<path id="edge" d="M111 130q0 6 10 10l116 44q10 4 22 0l161-62q11-4 11-10"/>
+<path id="case" d="M114 162l131 45 182-70v226q0 6-9 9l-159 61q-10 4-21 0l-115-44q-9-4-9-10Z"/>
+<g id="grip"><rect width="9" height="169" rx="4" fill="#e8f3f4"/><rect width="8" height="168" rx="4" fill="#8ba6b1"/><rect x="2" width="6" height="166" rx="3" fill="#a6bac3"/></g>
+<g id="screw"><ellipse rx="6" ry="2.8" fill="#9cabb0"/><ellipse cy="-1" rx="6" ry="2.8" fill="#172635"/><ellipse cy="-1" rx="2.8" ry="1.4" fill="#455767"/></g>
+</defs>
+<g transform="translate(0 12)">
+<ellipse cx="268" cy="411" rx="232" ry="69" fill="#e5ffff" fill-opacity=".44" stroke="#fff" stroke-width="2"/>
+<ellipse cx="268" cy="411" rx="207" ry="55" stroke="#15968b" opacity=".5" stroke-dasharray="4 5"/>
+<path d="M96 401l181-70 170 62-191 76z" fill="#245865" opacity=".44" filter="url(#blur)"/>
+<use xlink:href="#rim" y="268" fill="#0b2029"/>
+<use xlink:href="#rim" y="263" fill="url(#cap)"/>
+<use xlink:href="#case" fill="url(#shell)"/><use xlink:href="#case" fill="url(#body)"/>
+<g transform="matrix(1 .381 0 1 132 199)">
+<use xlink:href="#grip"/><use xlink:href="#grip" x="16"/><use xlink:href="#grip" x="32"/><use xlink:href="#grip" x="48"/><use xlink:href="#grip" x="64"/><use xlink:href="#grip" x="80"/>
+</g>
+<use xlink:href="#rim" y="241" fill="url(#cap)"/><use xlink:href="#edge" y="241" stroke="#617c86"/>
+<use xlink:href="#edge" y="247" stroke="#06111e" opacity=".7" stroke-width="1.6"/>
+<use xlink:href="#edge" y="249" stroke="#718790" opacity=".55"/>
+<g transform="matrix(1 -.385 0 1 268 234)">
+<rect width="139" height="93" rx="9" fill="#a9bbc0"/>
+<rect x="1" y="2" width="138" height="92" rx="8" fill="#fff" stroke="#d1dfe3"/>
+<g transform="translate(8 13) scale(2.38)"><path fill="#ffffff" d="M0 0h27v27H0z"/><path stroke="#102e38" d="M1 1.5h7m2 0h2m3 0h1m1 0h1m1 0h7M1 2.5h1m5 0h1m1 0h1m4 0h1m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h1m1 0h2m1 0h2m2 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 8.5h1m3 0h1M1 9.5h1m1 0h1m1 0h1m1 0h1m9 0h1m3 0h1m2 0h1M1 10.5h1m2 0h2m2 0h2m1 0h2m1 0h1m1 0h1m5 0h2M1 11.5h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m2 0h5M1 12.5h1m1 0h1m1 0h1m2 0h1m1 0h7m2 0h2m3 0h2M1 13.5h2m3 0h2m2 0h3m2 0h2m1 0h2m2 0h2m1 0h1M2 14.5h5m1 0h2m2 0h1m2 0h1m1 0h2m1 0h1M1 15.5h1m1 0h2m2 0h1m2 0h1m3 0h1m1 0h2m1 0h2m2 0h3M2 16.5h4m2 0h1m1 0h1m1 0h1m3 0h6m2 0h1M1 17.5h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m3 0h6m1 0h2M9 18.5h1m1 0h4m1 0h2m3 0h2M1 19.5h7m4 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2M1 20.5h1m5 0h1m5 0h5m3 0h1m2 0h1M1 21.5h1m1 0h3m1 0h1m1 0h4m2 0h7M1 22.5h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m4 0h3m1 0h1M1 23.5h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h7m1 0h1M1 24.5h1m5 0h1m3 0h2m5 0h1m2 0h1m2 0h1M1 25.5h7m1 0h1m3 0h1m4 0h2m1 0h1m2 0h2"/></g>
+<text x="78" y="34" fill="#345264" font-family="sans-serif" font-size="8" font-weight="bold" letter-spacing="1">TRYTRACK</text>
+<text x="78" y="54" fill="#112d37" font-family="sans-serif" font-size="15" font-weight="bold">DEMO</text>
+<path stroke="#57727a" stroke-width="6" stroke-dasharray="1 1 2 2 1 3" d="M78 65h50"/>
+<g transform="translate(44 115)" fill="#008677"><path d="M26 0L1 29h17L12 50l28-32H22z"/><path d="M47 9h18v7H47zm0 11h12v7H47z"/></g>
+</g>
+<use xlink:href="#rim" y="8" fill="url(#cap)"/>
+<use xlink:href="#edge" y="33" stroke="url(#led)" stroke-width="6"/>
+<use xlink:href="#edge" y="33" stroke="#66ffe8" stroke-width="7" filter="url(#halo)" opacity=".53"/>
+<use xlink:href="#rim" fill="url(#cap)"/>
+<path d="M111 130q0-6 11-10l161-62q10-4 22 0l115 44q22 10 0 20l-161 62q-12 4-22 0l-116-44q-10-4-10-10Z" fill="url(#top)" stroke="#709099" stroke-width="1.5"/>
+<use xlink:href="#screw" x="136" y="130"/><use xlink:href="#screw" x="293" y="69"/><use xlink:href="#screw" x="247" y="173"/><use xlink:href="#screw" x="405" y="112"/>
+<g transform="matrix(1 -.385 0 1 199 140)">
+<rect width="139" height="12" rx="5" fill="#1d2e39"/>
+<path d="M0 0V-28Q0-48 18-48H113Q130-48 130-28V0H112V-24Q112-30 105-30H25Q18-30 18-24V0Z" fill="url(#top)" stroke="#657886"/>
+<path d="M10 5V-23Q10-43 28-43H123Q140-43 140-23V5H122V-19Q122-25 115-25H35Q28-25 28-19V5Z" fill="url(#cap)"/>
+<path d="M0 0v-25q0-11 6-17l10 5q-6 6-6 17V5Z" fill="#142531"/>
+<path d="M17-48h100l11 5H28Z" fill="#7a949f"/>
+<rect x="47" y="33" width="75" height="12" rx="4" fill="#162934"/><path d="M54 39h61" stroke="#57ffda" stroke-width="4" stroke-dasharray="13 3"/>
+</g>
+<path d="M128 156l95 36" stroke="#030e18" stroke-width="8" stroke-dasharray="3 4"/>
+<path d="M269 193l142-54" stroke="#1d313e" stroke-width="9" stroke-dasharray="3 4"/>
+</g>
+</svg>
