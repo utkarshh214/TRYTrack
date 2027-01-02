@@ -30,6 +30,12 @@ function RouteError() {
     </main>
   )
 }
+if (
+  location.protocol !== 'file:' &&
+  location.pathname === '/' &&
+  (/[?&](code|error)=/.test(location.search) || location.hash.startsWith('#error='))
+)
+  history.replaceState(null, '', '/pilot' + location.search + location.hash)
 const createRouter = location.protocol === 'file:' ? createHashRouter : createBrowserRouter
 const router = createRouter([
   {
